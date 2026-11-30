@@ -533,9 +533,12 @@ async function realPick(n) {
   const [q, name, file, h, ind, ctry, cls] = row;
   return { kind: 'real', n: k, q, name, file, img: realUrl(file, h), page: 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(file), ind, ctry, cls };
 }
-function loadImg(src) {
-  return new Promise((res, rej) => { const im = new Image(); im.crossOrigin = 'anonymous'; im.decoding = 'async'; im.onload = () => res(im); im.onerror = rej; im.src = src; setTimeout(() => rej(new Error('timeout')), 12000); });
+function loadImgOnce(src, cors) {
+  return new Promise((res, rej) => { const im = new Image(); if (cors) im.crossOrigin = 'anonymous'; im.decoding = 'async'; im.onload = () => res(im); im.onerror = rej; im.src = src; setTimeout(() => rej(new Error('timeout')), 12000); });
 }
+// Try with CORS first so colors can be read; if the server refuses, still show the logo.
+function loadImg(src) { return loadImgOnce(src, true).catch(() => loadImgOnce(src, false)); }
+let realFails = 0;
 function hex2(n) { return n.toString(16).padStart(2, '0'); }
 function extractPalette(im) {
   // Count colors on a small canvas, merge near-duplicates, keep the five most used.
@@ -623,7 +626,8 @@ async function showEntry(e) {
 async function showReal(e, my) {
   let im;
   try { im = await loadImg(e.img); }
-  catch (err) { if (my === busy) { toast(navigator.onLine ? 'That logo did not load, spinning again' : 'Offline: showing made-up logos'); spin(navigator.onLine ? undefined : 'made'); } return; }
+  catch (err) { if (my === busy) { realFails++; const giveUp = !navigator.onLine || realFails >= 3; toast(giveUp ? 'Real logos are not loading, showing a made-up one' : 'That logo did not load, spinning again'); spin(giveUp ? 'made' : undefined); } return; }
+  realFails = 0;
   if (my !== busy) return;
   const list = extractPalette(im) || ['#101317', '#FFFFFF', '#7A838C', '#C9CED4', '#3A4149'];
   const pal = palFromList(list);
