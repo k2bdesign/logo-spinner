@@ -1,0 +1,756 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#141B22">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Livery Logo Spinner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Russo+One&family=Racing+Sans+One&family=Teko:wght@700&family=Michroma&family=Righteous&family=Bungee&family=Alfa+Slab+One&family=Shrikhand&family=Pacifico&family=Lobster&family=Yellowtail&family=Kaushan+Script&family=Black+Ops+One&family=Saira+Stencil+One&family=Anton&family=Bebas+Neue&family=Archivo+Black&family=Montserrat:wght@900&family=Unbounded:wght@800&family=Space+Grotesk:wght@700&display=swap">
+<style>
+/* Layout: pit-board tool. Stage (logo) left, spec panel right; stacks to one column in a snapped side window. */
+:root {
+  --bg: #E9ECEF;
+  --surface: #FFFFFF;
+  --ink: #141B22;
+  --muted: #5A6570;
+  --line: #D3D9DF;
+  --stage: #D8DCE1;
+  --signal: #F2B705;
+  --signal-ink: #1A1500;
+  --focus: #1E5BD6;
+  --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11161B; --surface: #1A2129; --ink: #E7EBEF; --muted: #95A1AC; --line: #2B3540;
+    --stage: #343D47; --signal: #F2B705; --signal-ink: #1A1500; --focus: #6E9BFF; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11161B; --surface: #1A2129; --ink: #E7EBEF; --muted: #95A1AC; --line: #2B3540;
+  --stage: #343D47; --signal: #F2B705; --signal-ink: #1A1500; --focus: #6E9BFF; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 14px; line-height: 1.45;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 14px 28px;
+}
+button, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.wrap { max-width: 1180px; margin: 0 auto; display: grid; gap: 14px; }
+header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: 26px; letter-spacing: 0.02em; text-transform: uppercase; margin: 0; }
+h1 span { color: var(--muted); font-weight: 600; }
+.keys { color: var(--muted); font-size: 12.5px; display: flex; gap: 10px; flex-wrap: wrap; }
+kbd { font-family: var(--font-mono); font-size: 11px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; background: var(--surface); color: var(--ink); }
+main { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+@media (max-width: 860px) { main { grid-template-columns: minmax(0, 1fr); } }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.stagecard { padding: 12px; display: grid; gap: 12px; }
+.stagebar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; background: transparent; padding: 6px 12px; cursor: pointer; font-size: 13px; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.seed { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.stage { background: var(--stage); border-radius: 8px; aspect-ratio: 3 / 2; display: grid; place-items: center; overflow: hidden; position: relative; }
+.stage svg { width: 100%; height: 100%; display: block; }
+.stage.sil #logo svg { filter: brightness(0); }
+.stage .car { display: none; }
+.stage.carview #logo { display: none; }
+.stage.carview .car { display: block; width: 100%; }
+#logo { width: 100%; height: 100%; }
+.stage.real #logo { display: grid; place-items: center; }
+.realcard { background: #FFFFFF; border-radius: 10px; width: 78%; height: 78%; padding: 5%; overflow: hidden; }
+.realcard img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.stage.real #logo { width: 100%; height: 100%; }
+.stage.sil .realcard img { filter: brightness(0); }
+.realthumb { width: 100%; height: 100%; background: #fff; padding: 10%; }
+.realthumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.touchhint { display: none; color: var(--muted); font-size: 12.5px; text-align: center; }
+@media (pointer: coarse) { .keys, .btn kbd, .sw kbd { display: none; } .touchhint { display: block; } }
+.tags dd a { color: var(--focus); }
+.mixrow { display: grid; gap: 4px; font-size: 12px; color: var(--muted); }
+.mixrow select { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 6px; color: var(--ink); }
+.install { border: 0; background: var(--ink); color: var(--bg); border-radius: 8px; padding: 6px 12px; font-weight: 600; cursor: pointer; }
+.ioshelp { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; margin: 0; font-size: 13px; }
+.stagecap { position: absolute; left: 10px; bottom: 8px; font-size: 11.5px; color: var(--muted); }
+.controls { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; }
+.btn { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 10px 14px; cursor: pointer; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; justify-content: center; }
+.btn:hover { border-color: var(--muted); }
+.btn.spin { background: var(--signal); color: var(--signal-ink); border-color: transparent; font-family: var(--font-display); font-size: 22px; letter-spacing: 0.08em; text-transform: uppercase; padding: 8px 14px; }
+.btn.spin:hover { filter: brightness(1.05); }
+.btn.saved { color: var(--signal-ink); background: color-mix(in srgb, var(--signal) 35%, var(--surface)); }
+.btn kbd { opacity: 0.8; }
+.panel { display: grid; gap: 14px; }
+.sec { padding: 14px; display: grid; gap: 10px; }
+.sec h2 { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: 15px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.sec h2 .mini { font-family: var(--font-body); text-transform: none; letter-spacing: 0; font-size: 12px; font-weight: 600; }
+.linkbtn { border: 0; background: none; color: var(--focus); cursor: pointer; padding: 2px 0; font-weight: 600; font-size: 12.5px; }
+.name { font-family: var(--font-display); font-size: 24px; font-weight: 700; line-height: 1.1; text-wrap: balance; }
+.swatches { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.sw { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; cursor: pointer; background: var(--surface); padding: 0; text-align: left; }
+.sw .chip { height: 48px; position: relative; }
+.sw .chip kbd { position: absolute; top: 4px; left: 4px; }
+.sw .hex { font-family: var(--font-mono); font-size: 11px; padding: 4px 6px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sw:hover { border-color: var(--muted); }
+.tags { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; margin: 0; }
+.tags dt { color: var(--muted); font-size: 12.5px; }
+.tags dd { margin: 0; font-weight: 500; }
+.locks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 420px) { .locks { grid-template-columns: minmax(0, 1fr); } .swatches { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.locks label { display: grid; gap: 4px; font-size: 12px; color: var(--muted); }
+.locks select { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 6px; color: var(--ink); min-width: 0; }
+.savedgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.thumb { position: relative; background: var(--stage); border-radius: 6px; aspect-ratio: 3 / 2; border: 1px solid var(--line); cursor: pointer; padding: 0; overflow: hidden; }
+.thumb svg { width: 100%; height: 100%; display: block; }
+.thumb .x { position: absolute; top: 2px; right: 2px; width: 20px; height: 20px; border-radius: 50%; border: 0; background: var(--surface); color: var(--ink); font-size: 13px; line-height: 20px; cursor: pointer; opacity: 0.85; }
+.empty { color: var(--muted); font-size: 13px; margin: 0; }
+.note { color: var(--muted); font-size: 12px; margin: 0; max-width: 70ch; }
+.toast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 8px 14px; border-radius: 8px; font-weight: 500; font-size: 13px; opacity: 0; pointer-events: none; transition: opacity .18s; max-width: calc(100% - 32px); }
+.toast.on { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <h1>Livery Logo Spinner <span>· inspiration only</span></h1>
+    <button class="install" id="install" hidden>Install app</button>
+    <div class="keys" aria-label="Keyboard shortcuts">
+      <span><kbd>Space</kbd> spin</span><span><kbd>←</kbd> back</span><span><kbd>F</kbd> save</span><span><kbd>1</kbd>–<kbd>5</kbd> copy color</span><span><kbd>S</kbd> silhouette</span><span><kbd>C</kbd> on car</span><span><kbd>R</kbd> real</span><span><kbd>M</kbd> made-up</span>
+    </div>
+  </header>
+  <p class="ioshelp" id="iosHelp" hidden>On iPhone or iPad: tap the Share button in Safari, then "Add to Home Screen".</p>
+
+  <main>
+    <section class="card stagecard" aria-label="Current logo">
+      <div class="stagebar">
+        <div class="seg" role="group" aria-label="View">
+          <button id="vLogo" aria-pressed="true">Logo</button>
+          <button id="vSil" aria-pressed="false">Silhouette</button>
+          <button id="vCar" aria-pressed="false">On car</button>
+        </div>
+        <span class="seed" id="seed">#—</span>
+      </div>
+      <div class="stage" id="stage">
+        <div id="logo"></div>
+        <svg class="car" id="car" viewBox="0 0 640 260" role="img" aria-label="Palette tried on a generic car side"></svg>
+        <span class="stagecap" id="stagecap"></span>
+      </div>
+      <p class="touchhint">Swipe the logo left to spin, right to save.</p>
+      <div class="controls">
+        <button class="btn" id="back" aria-label="Previous logo"><kbd>←</kbd> Back</button>
+        <button class="btn spin" id="spin">Spin <kbd>Space</kbd></button>
+        <button class="btn" id="save" aria-label="Save this logo"><kbd>F</kbd> Save</button>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <section class="card sec" aria-label="Palette">
+        <h2>Palette <span class="mini"><button class="linkbtn" id="copyAll">Copy all</button> · <button class="linkbtn" id="float">Float palette</button></span></h2>
+        <div class="swatches" id="swatches"></div>
+      </section>
+
+      <section class="card sec" aria-label="What makes it work">
+        <h2>Breakdown</h2>
+        <div class="name" id="bizname"></div>
+        <dl class="tags" id="tags"></dl>
+      </section>
+
+      <section class="card sec" aria-label="Locks">
+        <h2>Mix and locks</h2>
+        <label class="mixrow" for="mix"><span>Real brands vs made-up (<span id="realcount">checking real brands…</span>)</span>
+          <select id="mix"><option value="0">Made-up only</option><option value="25">Mostly made-up</option><option value="50">Half and half</option><option value="75">Mostly real</option><option value="100">Real brands only</option></select>
+        </label>
+        <div class="locks">
+          <label for="lockColor">Made-up colors
+            <select id="lockColor">
+              <option value="any">Any</option><option value="red">Reds</option><option value="orange">Oranges &amp; yellows</option><option value="green">Greens</option><option value="blue">Blues</option><option value="purple">Purples</option><option value="mono">Black &amp; white</option><option value="muted">Muted / faded</option>
+            </select>
+          </label>
+          <label for="lockStyle">Made-up style
+            <select id="lockStyle">
+              <option value="any">Any</option><option value="motorsport">Motorsport</option><option value="retro">Retro 70s</option><option value="script">Vintage script</option><option value="industrial">Industrial</option><option value="modern">Modern</option>
+            </select>
+          </label>
+          <label for="lockInd">Made-up business
+            <select id="lockInd">
+              <option value="any">Any</option><option value="auto">Automotive</option><option value="trades">Trades</option><option value="food">Food &amp; drink</option><option value="energy">Energy &amp; tech</option><option value="outdoor">Outdoors &amp; freight</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <section class="card sec" aria-label="Saved logos">
+        <h2>Saved <span class="mini"><button class="linkbtn" id="copySaved">Copy saved palettes</button></span></h2>
+        <div class="savedgrid" id="saved"></div>
+      </section>
+    </aside>
+  </main>
+
+  <p class="note">Made-up logos are invented on the spot from random parts; any match with a real business is a coincidence. Real brand logos come from Wikidata and Wikimedia Commons and belong to their owners. They are shown for private reference only: use them for color and shape ideas, not as artwork on a livery.</p>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+'use strict';
+// ---------- random ----------
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function R(seed) {
+  const f = mulberry32(seed);
+  return {
+    f, int: (a, b) => a + Math.floor(f() * (b - a + 1)), range: (a, b) => a + f() * (b - a),
+    pick: arr => arr[Math.floor(f() * arr.length)], chance: p => f() < p,
+    weighted: obj => { const e = Object.entries(obj); let t = e.reduce((s, [, w]) => s + w, 0), x = f() * t; for (const [k, w] of e) { if ((x -= w) < 0) return k; } return e[0][0]; }
+  };
+}
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// ---------- color ----------
+function hsl2hex(h, s, l) {
+  h = ((h % 360) + 360) % 360; s /= 100; l /= 100;
+  const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l);
+  const f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+  return '#' + [f(0), f(8), f(4)].map(x => Math.round(x * 255).toString(16).padStart(2, '0')).join('').toUpperCase();
+}
+function lum(hex) {
+  const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+}
+const on = (bg, pal) => lum(bg) > 0.36 ? pal.d : pal.l;
+
+const HUE = { any: [0, 360], red: [348, 372], orange: [18, 50], green: [95, 160], blue: [196, 236], purple: [262, 312] };
+const STYLE_SL = {
+  motorsport: [[78, 95], [42, 54]], retro: [[50, 72], [48, 60]], script: [[45, 70], [36, 50]],
+  industrial: [[30, 65], [38, 50]], modern: [[62, 92], [44, 58]]
+};
+const CURATED = [
+  ['#0B2545', '#F2A900', '#E63946', '#0A0F14', '#FFFFFF'], ['#7FB7E6', '#F28C28', '#1B1B1B', '#0E1A26', '#FFFFFF'],
+  ['#C8102E', '#FFFFFF', '#101820', '#0B0B0B', '#F4F4F4'], ['#00594F', '#F3C623', '#E8E2D0', '#0D1B17', '#FFFFFF'],
+  ['#2A2A72', '#F7B32B', '#E4572E', '#14142B', '#FAF7F0'], ['#1D3557', '#A8DADC', '#E63946', '#0B1626', '#F1FAEE'],
+  ['#5B2A86', '#F9C80E', '#43BCCD', '#1B0F29', '#FFFFFF'], ['#D35400', '#2C3E50', '#F1C40F', '#141A20', '#FDF6E3'],
+  ['#006E90', '#F18F01', '#C73E1D', '#08212B', '#FFFDF7'], ['#3D5A40', '#E9C46A', '#E76F51', '#1A251B', '#F7F3E8'],
+  ['#9E0031', '#2B2D42', '#EDF2F4', '#0F1016', '#FFFFFF'], ['#0F4C81', '#C9D6DF', '#F95738', '#07243D', '#FFFFFF']
+];
+function palette(r, colorLock, style) {
+  let hexes;
+  if (colorLock === 'any' && r.chance(0.28)) {
+    hexes = r.pick(CURATED).slice();
+  } else if (colorLock === 'mono') {
+    const g = r.int(8, 22);
+    hexes = [hsl2hex(210, 6, g), hsl2hex(210, 4, r.int(45, 62)), hsl2hex(0, 0, r.int(80, 88)), '#0B0D10', '#FFFFFF'];
+    if (r.chance(0.5)) hexes[2] = hsl2hex(r.pick([0, 48, 210]), 85, 50);
+  } else {
+    const [h0, h1] = HUE[colorLock] || HUE.any;
+    const h = r.range(h0, h1);
+    let [[s0, s1], [l0, l1]] = STYLE_SL[style];
+    if (colorLock === 'muted') { s0 = 25; s1 = 48; l0 = 46; l1 = 60; }
+    const s = r.range(s0, s1), l = r.range(l0, l1);
+    const scheme = r.pick(['comp', 'analog', 'triad', 'split', 'tone']);
+    const off = { comp: 180, analog: r.pick([-34, 34]), triad: 120, split: 150, tone: 0 }[scheme];
+    const locked = colorLock !== 'any' && colorLock !== 'muted';
+    const h2 = locked && scheme !== 'tone' ? h + r.pick([-22, 22]) : h + off;
+    const c1 = hsl2hex(h, s, l);
+    const c2 = scheme === 'tone' || locked ? hsl2hex(h2, s * 0.85, r.chance(0.5) ? l - 18 : l + 22) : hsl2hex(h2, s * 0.9, l + r.range(-8, 8));
+    const c3 = r.chance(0.5) ? hsl2hex(h + (locked ? 0 : r.pick([60, -60, 180])), r.range(70, 95), r.range(52, 62)) : hsl2hex(h + 20, r.range(25, 45), r.range(84, 92));
+    const dark = r.chance(0.5) ? hsl2hex(h, r.range(20, 40), r.range(9, 15)) : '#101317';
+    const light = r.pick(['#FFFFFF', '#F7F4EC', hsl2hex(h, 30, 96)]);
+    hexes = [c1, c2, c3, dark, light];
+  }
+  const [p, s, a, d, l] = hexes;
+  return { p, s, a, d, l, list: hexes };
+}
+
+// ---------- names ----------
+const SURN = ['Delmar', 'Kessler', 'Hartley', 'Brandt', 'Okafor', 'Navarro', 'Lindqvist', 'Pruitt', 'Calloway', 'Mercer', 'Ashby', 'Vance', 'Duquesne', 'Holloway', 'Rourke', 'Talbot', 'Whitlock', 'Keane', 'Barlow', 'Sandoval', 'Fenwick', 'Grady', 'Moreau', 'Ostrander', 'Petrov', 'Quill', 'Renner', 'Strand', 'Thorne', 'Ulrich', 'Varga', 'Wexler', 'Yates', 'Zeller', 'Mattox', 'Coyle', 'Haskins', 'Ibarra', 'Jansen', 'Kowal', 'Dupree', 'Lassiter', 'Nakamura', 'Ferraz', 'Boone'];
+const PLACE = ['Ridgeline', 'Cedar Falls', 'Ironwood', 'Blue Mesa', 'Harbor Point', 'Summit', 'Redrock', 'Lakeshore', 'Pine Hollow', 'Granite', 'Copper Creek', 'Northgate', 'Sandhill', 'Oakridge', 'Riverbend', 'Silver Lake', 'Bayside', 'Prairie', 'Highline', 'Twin Forks', 'Eastfield', 'Stillwater', 'Black Canyon', 'Gulf Coast', 'Tri-County'];
+const SYL1 = ['Vol', 'Tor', 'Zen', 'Kar', 'Mag', 'Nex', 'Rad', 'Sol', 'Tri', 'Vex', 'Ax', 'Dyn', 'Hex', 'Lum', 'Qua', 'Rex', 'Sky', 'Tek', 'Ul', 'Bru', 'Cor', 'Fal', 'Gal', 'Jet', 'Ost', 'Pyr', 'Sev', 'Wol', 'Zor', 'Kin'];
+const SYL2 = ['aro', 'ix', 'on', 'ora', 'yn', 'ium', 'ta', 'eon', 'ova', 'ar', 'ex', 'ari', 'ent', 'ade', 'ica', 'ux', 'ane', 'ost'];
+const IND = {
+  auto: { label: 'Automotive', types: ['Tire & Lube', 'Auto Parts', 'Motorsports', 'Speed Shop', 'Collision', 'Transmission', 'Racing Fuel', 'Performance', 'Garage', 'Brake & Muffler', 'Detailing'], icons: ['bolt', 'chevrons', 'checker', 'gear', 'wing', 'star'] },
+  trades: { label: 'Trades', types: ['Plumbing', 'Roofing', 'Electric', 'Heating & Air', 'Hardware', 'Welding', 'Concrete', 'Excavating', 'Tool Co.', 'Paving'], icons: ['drop', 'gear', 'bolt', 'mountain', 'chevrons'] },
+  food: { label: 'Food & drink', types: ['Brewing Co.', 'BBQ', 'Coffee Roasters', 'Diner', 'Bakery', 'Hot Sauce', 'Distillery', 'Pizza', 'Smokehouse', 'Soda Works'], icons: ['flame', 'star', 'wave', 'sun'] },
+  energy: { label: 'Energy & tech', types: ['Energy', 'Lubricants', 'Oil Co.', 'Batteries', 'Systems', 'Data', 'Energy Drink', 'Labs', 'Solar', 'Fuels'], icons: ['bolt', 'drop', 'wave', 'sun', 'gear'] },
+  outdoor: { label: 'Outdoors & freight', types: ['Marine', 'Outfitters', 'Trucking', 'Landscaping', 'Fishing Co.', 'Aviation', 'Freight', 'Off-Road', 'RV & Camper'], icons: ['mountain', 'wave', 'wing', 'star', 'sun'] }
+};
+function bizName(r, indKey) {
+  const ind = IND[indKey];
+  const type = r.pick(ind.types);
+  const kind = r.weighted({ surname: 4, place: 3, coined: 3, sons: 1, initials: 1 });
+  let main, sub;
+  if (kind === 'surname') { main = r.pick(SURN); sub = type; }
+  else if (kind === 'place') { main = r.pick(PLACE); sub = type; }
+  else if (kind === 'coined') { main = r.pick(SYL1) + r.pick(SYL2); sub = type; }
+  else if (kind === 'sons') { main = r.pick(SURN) + ' & Sons'; sub = type; }
+  else { main = String.fromCharCode(65 + r.int(0, 25), 65 + r.int(0, 25), 65 + r.int(0, 25)).replace(/[IO]/g, 'K'); sub = type; }
+  const initials = kind === 'initials' ? main : main.split(/[\s&-]+/).filter(Boolean).map(w => w[0]).join('').slice(0, 2) + (r.chance(0.4) ? sub[0] : '');
+  return { main, sub, initials: initials.toUpperCase(), year: r.int(1946, 2019), num: r.int(2, 99) };
+}
+
+// ---------- type ----------
+const FONTS = {
+  motorsport: [['Russo One', 400, 0.72], ['Racing Sans One', 400, 0.62], ['Teko', 700, 0.42], ['Michroma', 400, 0.9]],
+  retro: [['Righteous', 400, 0.6], ['Bungee', 400, 0.78], ['Alfa Slab One', 400, 0.7], ['Shrikhand', 400, 0.68]],
+  script: [['Pacifico', 400, 0.6], ['Lobster', 400, 0.48], ['Yellowtail', 400, 0.45], ['Kaushan Script', 400, 0.55]],
+  industrial: [['Black Ops One', 400, 0.7], ['Saira Stencil One', 400, 0.62], ['Anton', 400, 0.48], ['Bebas Neue', 400, 0.42]],
+  modern: [['Archivo Black', 400, 0.72], ['Montserrat', 900, 0.74], ['Unbounded', 800, 0.85], ['Space Grotesk', 700, 0.6]]
+};
+const STYLE_LABEL = { motorsport: 'Motorsport', retro: 'Retro 70s', script: 'Vintage script', industrial: 'Industrial', modern: 'Modern' };
+const LAYOUTS = {
+  motorsport: { bar: 4, shield: 2, badge: 1, swoosh: 2, diamond: 2 },
+  retro: { stripes: 4, badge: 2, oval: 2, swoosh: 1 },
+  script: { oval: 3, swoosh: 3, badge: 1, stripes: 1 },
+  industrial: { plate: 4, shield: 2, emblem: 2, badge: 1 },
+  modern: { emblem: 3, diamond: 3, swoosh: 2 }
+};
+const LAYOUT_LABEL = { bar: 'Slanted bar with speed stripes', shield: 'Shield with center band', badge: 'Round badge, text on a ring', swoosh: 'Wordmark with swoosh', diamond: 'Monogram diamond + wordmark', stripes: 'Wordmark over triple stripes', oval: 'Oval patch', plate: 'Riveted plate with hazard band', emblem: 'Icon tile over wordmark' };
+
+// ---------- icons (drawn in a 100x100 box) ----------
+function starPts(cx, cy, ro, ri, n) { const p = []; for (let i = 0; i < n * 2; i++) { const a = Math.PI / n * i - Math.PI / 2, rr = i % 2 ? ri : ro; p.push((cx + rr * Math.cos(a)).toFixed(1) + ',' + (cy + rr * Math.sin(a)).toFixed(1)); } return p.join(' '); }
+function gearPath() { let d = ''; const n = 8; for (let i = 0; i < n * 4; i++) { const a = (Math.PI * 2 / (n * 4)) * i, rr = (Math.floor(i / 2) % 2) ? 36 : 47; d += (i ? 'L' : 'M') + (50 + rr * Math.cos(a)).toFixed(1) + ' ' + (50 + rr * Math.sin(a)).toFixed(1); } return d + 'Z'; }
+function iconSvg(kind, cx, cy, size, c1, c2) {
+  let g = '';
+  switch (kind) {
+    case 'bolt': g = `<path d="M58 4L18 56H46L38 96L82 40H54Z" fill="${c1}"/>`; break;
+    case 'star': g = `<polygon points="${starPts(50, 52, 48, 20, 5)}" fill="${c1}"/>`; break;
+    case 'chevrons': g = `<path d="M8 14L50 42L92 14V38L50 66L8 38Z" fill="${c1}"/><path d="M8 46L50 74L92 46V68L50 96L8 68Z" fill="${c2}"/>`; break;
+    case 'drop': g = `<path d="M50 4C50 4 16 46 16 64A34 34 0 0 0 84 64C84 46 50 4 50 4Z" fill="${c1}"/><path d="M34 66A16 16 0 0 0 48 82" stroke="${c2}" stroke-width="6" fill="none" stroke-linecap="round"/>`; break;
+    case 'gear': g = `<path d="${gearPath()}" fill="${c1}"/><circle cx="50" cy="50" r="15" fill="${c2}"/>`; break;
+    case 'mountain': g = `<path d="M2 90L36 26L54 58L68 38L98 90Z" fill="${c1}"/><path d="M36 26L46 45L37 40L28 46Z" fill="${c2}"/>`; break;
+    case 'wave': g = `<path d="M0 46Q25 20 50 46T100 46V64Q75 38 50 64T0 64Z" fill="${c1}"/><path d="M0 72Q25 54 50 72T100 72V86Q75 68 50 86T0 86Z" fill="${c2}"/>`; break;
+    case 'flame': g = `<path d="M50 2C62 28 86 40 82 66C80 86 64 98 50 98C33 98 18 86 18 66C18 50 30 42 35 26C42 40 46 44 50 46C53 32 48 18 50 2Z" fill="${c1}"/><path d="M50 52C56 64 66 70 64 82C62 90 56 94 50 94C43 94 36 89 36 81C36 72 44 68 50 52Z" fill="${c2}"/>`; break;
+    case 'wing': g = `<path d="M4 22H96L84 36H4Z" fill="${c1}"/><path d="M18 44H96L84 58H18Z" fill="${c2}"/><path d="M34 66H96L84 80H34Z" fill="${c1}"/>`; break;
+    case 'checker': { for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) g += `<rect x="${8 + x * 21}" y="${8 + y * 21}" width="21" height="21" fill="${(x + y) % 2 ? c2 : c1}"/>`; break; }
+    case 'sun': { g = `<circle cx="50" cy="50" r="22" fill="${c1}"/>`; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; g += `<line x1="${(50 + 30 * Math.cos(a)).toFixed(1)}" y1="${(50 + 30 * Math.sin(a)).toFixed(1)}" x2="${(50 + 46 * Math.cos(a)).toFixed(1)}" y2="${(50 + 46 * Math.sin(a)).toFixed(1)}" stroke="${c1}" stroke-width="7" stroke-linecap="round"/>`; } break; }
+  }
+  const s = size / 100;
+  return `<g transform="translate(${(cx - size / 2).toFixed(1)} ${(cy - size / 2).toFixed(1)}) scale(${s.toFixed(3)})">${g}</g>`;
+}
+
+// ---------- text ----------
+function txt(o) {
+  const { x = 0, y = 0, s, fill, font, anchor = 'middle', max = 0, ls = 0, transform = '', stroke = '', sw = 0 } = o;
+  const st = stroke ? ` stroke="${stroke}" stroke-width="${sw}" paint-order="stroke" stroke-linejoin="round"` : '';
+  return `<text x="${x}" y="${y}" font-family="'${font[0]}'" font-weight="${font[1]}" font-size="${s.toFixed(1)}" fill="${fill}" text-anchor="${anchor}"${ls ? ` letter-spacing="${ls}"` : ''}${max ? ` data-max="${max}"` : ''}${transform ? ` transform="${transform}"` : ''}${st}>${esc(o.t)}</text>`;
+}
+const fitSize = (t, font, max, cap) => Math.min(cap, max / Math.max(1, t.length * font[2]));
+const subFont = ['Barlow Condensed', 700, 0.45];
+
+// ---------- layouts (600 x 400) ----------
+const L = {
+  bar(c) {
+    const { pal, font, n, main, r } = c, fg = on(pal.p, pal);
+    let out = '';
+    for (let i = 0; i < 3; i++) { const y = 160 + i * 30, w = 120 - i * 30; out += `<path d="M${60 - i * 6} ${y}h${w}l-6 16h${-w}z" fill="${i % 2 ? pal.a : pal.s}"/>`; }
+    out += `<path d="M150 145H550L516 255H116Z" fill="${pal.p}"/>`;
+    out += `<path d="M126 266H520L516 276H122Z" fill="${pal.a}"/>`;
+    const s = fitSize(main, font, 360, 86);
+    out += txt({ t: main, s, fill: fg, font, max: 360, transform: 'translate(333 ' + (200 + s * 0.34).toFixed(1) + ') skewX(-12)' });
+    out += txt({ t: n.sub.toUpperCase(), x: 320, y: 318, s: 26, fill: pal.d, font: subFont, ls: 6, max: 420 });
+    return out;
+  },
+  shield(c) {
+    const { pal, font, n, main, uid, icon } = c;
+    const shape = 'M170 36H430V196Q430 318 300 372Q170 318 170 196Z';
+    let out = `<clipPath id="${uid}sh"><path d="${shape}"/></clipPath>`;
+    out += `<path d="${shape}" fill="${pal.p}" stroke="${pal.d}" stroke-width="10"/>`;
+    out += `<g clip-path="url(#${uid}sh)"><rect x="150" y="160" width="300" height="74" fill="${pal.s}"/><rect x="150" y="234" width="300" height="8" fill="${pal.a}"/></g>`;
+    out += iconSvg(icon, 300, 100, 86, on(pal.p, pal) === pal.l ? pal.l : pal.d, pal.a);
+    const s = fitSize(main, font, 236, 54);
+    out += txt({ t: main, x: 300, y: 197 + s * 0.34, s, fill: on(pal.s, pal), font, max: 236 });
+    out += txt({ t: n.sub.toUpperCase(), x: 300, y: 282, s: 24, fill: on(pal.p, pal), font: subFont, ls: 3, max: 190 });
+    out += txt({ t: 'EST. ' + n.year, x: 300, y: 316, s: 16, fill: on(pal.p, pal), font: subFont, ls: 4 });
+    out += `<path d="${shape}" fill="none" stroke="${pal.d}" stroke-width="10"/>`;
+    return out;
+  },
+  badge(c) {
+    const { pal, font, n, main, uid, icon } = c, cx = 300, cy = 200;
+    const ring = on(pal.p, pal);
+    let out = `<circle cx="${cx}" cy="${cy}" r="158" fill="${pal.p}"/><circle cx="${cx}" cy="${cy}" r="146" fill="none" stroke="${ring}" stroke-width="3"/><circle cx="${cx}" cy="${cy}" r="98" fill="${pal.l}" stroke="${pal.s}" stroke-width="8"/>`;
+    out += `<path id="${uid}top" d="M${cx - 116} ${cy} A116 116 0 0 1 ${cx + 116} ${cy}" fill="none"/><path id="${uid}bot" d="M${cx - 130} ${cy} A130 130 0 0 0 ${cx + 130} ${cy}" fill="none"/>`;
+    const s = Math.min(38, 330 / Math.max(1, main.length * font[2]));
+    out += `<text font-family="'${font[0]}'" font-weight="${font[1]}" font-size="${s.toFixed(1)}" fill="${ring}" text-anchor="middle"><textPath href="#${uid}top" startOffset="50%">${esc(main)}</textPath></text>`;
+    const sub = n.sub.toUpperCase(), ss = Math.min(24, 300 / Math.max(1, sub.length * 0.5));
+    out += `<text font-family="'${subFont[0]}'" font-weight="700" font-size="${ss.toFixed(1)}" fill="${ring}" text-anchor="middle" letter-spacing="3"><textPath href="#${uid}bot" startOffset="50%">${esc(sub)}</textPath></text>`;
+    out += `<polygon points="${starPts(cx - 132, cy, 11, 4.5, 5)}" fill="${ring}"/><polygon points="${starPts(cx + 132, cy, 11, 4.5, 5)}" fill="${ring}"/>`;
+    out += iconSvg(icon, cx, cy - 12, 92, pal.p, pal.a);
+    out += txt({ t: 'EST. ' + n.year, x: cx, y: cy + 62, s: 17, fill: pal.d, font: subFont, ls: 3 });
+    return out;
+  },
+  swoosh(c) {
+    const { pal, font, n, main, r } = c;
+    const ink = lum(pal.p) < 0.55 ? pal.p : pal.d;
+    let out = `<path d="M96 246Q300 318 512 222Q310 282 96 246Z" fill="${pal.a}"/><path d="M120 262Q300 314 470 250Q300 296 120 262Z" fill="${pal.s}"/>`;
+    const s = fitSize(main, font, 470, 120);
+    out += txt({ t: main, x: 300, y: 200 + s * 0.2, s, fill: ink, font, max: 470, transform: c.slant ? 'skewX(-8) translate(28 0)' : '' });
+    out += txt({ t: n.sub.toUpperCase(), x: 300, y: 336, s: 24, fill: pal.d, font: subFont, ls: 7, max: 440 });
+    return out;
+  },
+  diamond(c) {
+    const { pal, font, n, main, icon } = c;
+    const cx = 140, cy = 200;
+    let out = `<polygon points="${cx},${cy - 92} ${cx + 92},${cy} ${cx},${cy + 92} ${cx - 92},${cy}" fill="${pal.p}"/><polygon points="${cx},${cy - 74} ${cx + 74},${cy} ${cx},${cy + 74} ${cx - 74},${cy}" fill="none" stroke="${on(pal.p, pal)}" stroke-width="3"/>`;
+    const ini = n.initials;
+    out += txt({ t: ini, x: cx, y: cy + 18, s: ini.length > 2 ? 40 : 52, fill: on(pal.p, pal), font, max: 96 });
+    const s = fitSize(main, font, 320, 64);
+    out += txt({ t: main, x: 254, y: 196, s, fill: pal.d, font, anchor: 'start', max: 320 });
+    out += `<rect x="254" y="212" width="300" height="5" fill="${pal.a}"/>`;
+    out += txt({ t: n.sub.toUpperCase(), x: 254, y: 248, s: 24, fill: pal.s === pal.l ? pal.d : pal.s, font: subFont, anchor: 'start', ls: 4, max: 300 });
+    return out;
+  },
+  stripes(c) {
+    const { pal, font, n, main, uid } = c, cx = 300, cy = 220;
+    let out = `<clipPath id="${uid}half"><rect x="0" y="0" width="600" height="${cy}"/></clipPath><g clip-path="url(#${uid}half)" opacity="0.5">`;
+    for (let i = 0; i < 18; i++) { if (i % 2) continue; const a0 = Math.PI + i * Math.PI / 18, a1 = a0 + Math.PI / 18; out += `<path d="M${cx} ${cy}L${(cx + 260 * Math.cos(a0)).toFixed(1)} ${(cy + 260 * Math.sin(a0)).toFixed(1)}L${(cx + 260 * Math.cos(a1)).toFixed(1)} ${(cy + 260 * Math.sin(a1)).toFixed(1)}Z" fill="${pal.a}"/>`; }
+    out += `</g>`;
+    [pal.p, pal.s, pal.a].forEach((col, i) => { out += `<rect x="40" y="${222 + i * 22}" width="520" height="16" rx="8" fill="${col}"/>`; });
+    const s = fitSize(main, font, 470, 110);
+    out += txt({ t: main, x: cx, y: 196, s, fill: pal.l, font, max: 470, stroke: pal.d, sw: 10 });
+    out += txt({ t: n.sub.toUpperCase() + '  ·  ' + n.year, x: cx, y: 330, s: 24, fill: pal.d, font: subFont, ls: 6, max: 460 });
+    return out;
+  },
+  oval(c) {
+    const { pal, font, n, main } = c;
+    let out = `<ellipse cx="300" cy="190" rx="238" ry="128" fill="${pal.l}" stroke="${pal.d}" stroke-width="4"/><ellipse cx="300" cy="190" rx="220" ry="110" fill="${pal.p}"/><ellipse cx="300" cy="190" rx="206" ry="96" fill="none" stroke="${pal.a}" stroke-width="3"/>`;
+    const s = fitSize(main, font, 330, 92);
+    out += txt({ t: main, x: 300, y: 190 + s * 0.3, s, fill: on(pal.p, pal), font, max: 330 });
+    out += txt({ t: n.sub.toUpperCase(), x: 300, y: 356, s: 24, fill: pal.d, font: subFont, ls: 6, max: 440 });
+    return out;
+  },
+  plate(c) {
+    const { pal, font, n, main, uid } = c;
+    let out = `<clipPath id="${uid}pl"><rect x="70" y="100" width="460" height="200" rx="12"/></clipPath>`;
+    out += `<rect x="70" y="100" width="460" height="200" rx="12" fill="${pal.l}"/>`;
+    out += `<g clip-path="url(#${uid}pl)"><rect x="70" y="100" width="460" height="30" fill="${pal.a}"/>`;
+    for (let x = 40; x < 560; x += 36) out += `<path d="M${x} 130L${x + 18} 100H${x + 36}L${x + 18} 130Z" fill="${pal.d}"/>`;
+    out += `<rect x="70" y="270" width="460" height="30" fill="${pal.p}"/></g>`;
+    out += `<rect x="70" y="100" width="460" height="200" rx="12" fill="none" stroke="${pal.d}" stroke-width="6"/>`;
+    [[92, 152], [508, 152], [92, 252], [508, 252]].forEach(([x, y]) => { out += `<circle cx="${x}" cy="${y}" r="6" fill="${pal.d}"/>`; });
+    const s = fitSize(main, font, 380, 78);
+    out += txt({ t: main.toUpperCase(), x: 300, y: 200 + s * 0.34, s, fill: pal.p === pal.l ? pal.d : pal.p, font, max: 380 });
+    out += txt({ t: n.sub.toUpperCase(), x: 300, y: 292, s: 20, fill: on(pal.p, pal), font: subFont, ls: 6, max: 400 });
+    return out;
+  },
+  emblem(c) {
+    const { pal, font, n, main, icon, r } = c;
+    const hex = c.r2 ? `<polygon points="${[0, 1, 2, 3, 4, 5].map(i => { const a = Math.PI / 3 * i - Math.PI / 2; return (300 + 74 * Math.cos(a)).toFixed(1) + ',' + (126 + 74 * Math.sin(a)).toFixed(1); }).join(' ')}" fill="${pal.p}"/>` : `<rect x="232" y="58" width="136" height="136" rx="30" fill="${pal.p}"/>`;
+    let out = hex + iconSvg(icon, 300, 126, 84, on(pal.p, pal), pal.a);
+    const s = fitSize(main, font, 460, 70);
+    out += txt({ t: main, x: 300, y: 268, s, fill: pal.d, font, max: 460 });
+    out += txt({ t: n.sub.toUpperCase(), x: 300, y: 310, s: 22, fill: pal.s === pal.l ? pal.d : pal.s, font: subFont, ls: 5, max: 420 });
+    return out;
+  }
+};
+
+// ---------- generate ----------
+let uidN = 0;
+function generate(seed, locks) {
+  const r = R(seed);
+  const style = locks.style === 'any' ? r.pick(Object.keys(FONTS)) : locks.style;
+  const indKey = locks.ind === 'any' ? r.pick(Object.keys(IND)) : locks.ind;
+  const font = r.pick(FONTS[style]);
+  const layout = r.weighted(LAYOUTS[style]);
+  const pal = palette(r, locks.color, style);
+  const n = bizName(r, indKey);
+  const icon = r.pick(IND[indKey].icons);
+  const upper = style === 'motorsport' || style === 'industrial' || style === 'retro' || (style === 'modern' && r.chance(0.5));
+  const main = upper ? n.main.toUpperCase() : n.main;
+  const uid = 'g' + (uidN++) + '_';
+  const body = L[layout]({ pal, font, n, main, uid, icon, r, slant: style === 'motorsport', r2: r.chance(0.5) });
+  const svg = `<svg viewBox="0 0 600 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(n.main + ' ' + n.sub)} logo">${body}</svg>`;
+  return { seed, locks: { ...locks }, style, indKey, font, layout, pal, n, icon, svg, livery: r.int(0, 3) };
+}
+function fit(root) {
+  root.querySelectorAll('text[data-max]').forEach(t => {
+    t.removeAttribute('textLength'); t.removeAttribute('lengthAdjust');
+    const max = +t.dataset.max; let w = 0;
+    try { w = t.getComputedTextLength(); } catch (e) { return; }
+    if (w > max) { t.setAttribute('textLength', max); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+  });
+}
+const loaded = new Set();
+async function loadFont(font) {
+  const key = font[0] + font[1];
+  if (loaded.has(key) || !document.fonts) return;
+  try { await Promise.race([document.fonts.load(`${font[1]} 40px "${font[0]}"`), new Promise(res => setTimeout(res, 1500))]); } catch (e) {}
+  loaded.add(key);
+}
+
+// ---------- car ----------
+function carSvg(g) {
+  const { pal, n, font, livery } = g;
+  const body = 'M40 172C40 152 52 140 80 134L170 122C210 94 262 76 330 74L410 76C452 78 480 98 502 118L574 128C598 132 608 148 606 172V184H40Z';
+  let pat = '';
+  if (livery === 0) pat = `<path d="M250 60H352L252 200H150Z" fill="${pal.s}"/><path d="M366 60H388L288 200H266Z" fill="${pal.a}"/>`;
+  else if (livery === 1) pat = `<rect x="0" y="150" width="640" height="50" fill="${pal.s}"/><rect x="0" y="144" width="640" height="7" fill="${pal.a}"/>`;
+  else if (livery === 2) pat = `<path d="M110 50H250L340 150L250 250H110L200 150Z" fill="${pal.s}"/><path d="M262 50H290L380 150L290 250H262L352 150Z" fill="${pal.a}"/>`;
+  else { for (let i = 0; i < 6; i++) pat += `<rect x="${40 + i * 34}" y="60" width="${24 - i * 3.5}" height="140" fill="${i % 2 ? pal.a : pal.s}"/>`; }
+  const fg = on(pal.p, pal);
+  return `<defs><clipPath id="carclip"><path d="${body}"/></clipPath></defs>
+  <g clip-path="url(#carclip)"><rect x="0" y="40" width="640" height="200" fill="${pal.p}"/>${pat}</g>
+  <path d="M214 120C244 96 280 84 330 84L402 86C430 88 452 102 468 120Z" fill="${pal.d}" opacity="0.88"/>
+  <path d="${body}" fill="none" stroke="${pal.d}" stroke-width="2.5"/>
+  <circle cx="150" cy="184" r="44" style="fill:var(--stage)"/><circle cx="500" cy="184" r="44" style="fill:var(--stage)"/>
+  <circle cx="150" cy="184" r="36" fill="#15191E"/><circle cx="150" cy="184" r="20" fill="#8A939C"/>
+  <circle cx="500" cy="184" r="36" fill="#15191E"/><circle cx="500" cy="184" r="20" fill="#8A939C"/>
+  <circle cx="290" cy="150" r="22" fill="#FFFFFF" stroke="${pal.d}" stroke-width="2"/>
+  <text x="290" y="159" font-family="'Russo One'" font-size="24" text-anchor="middle" fill="#111">${n.num}</text>
+  ${font ? txt({ t: g.style !== 'script' ? n.main.toUpperCase() : n.main, x: 385, y: 158, s: 20, fill: fg, font, max: 100 }) : ''}`;
+}
+
+// ---------- real brands (Wikidata + Wikimedia Commons) ----------
+const REAL = { index: null, shards: new Map(), failed: false };
+async function realIndex() {
+  if (REAL.index || REAL.failed) return REAL.index;
+  try { const r = await fetch('data/index.json'); if (!r.ok) throw 0; REAL.index = await r.json(); }
+  catch (e) { REAL.failed = true; setTimeout(() => { REAL.failed = false; }, 30000); }
+  return REAL.index;
+}
+async function realShard(i) {
+  if (REAL.shards.has(i)) return REAL.shards.get(i);
+  const r = await fetch(`data/brands-${String(i).padStart(3, '0')}.json`); if (!r.ok) throw new Error('shard');
+  const rows = await r.json(); REAL.shards.set(i, rows); return rows;
+}
+function realUrl(file, h) {
+  const f = encodeURIComponent(file), base = `https://upload.wikimedia.org/wikipedia/commons/`;
+  return /\.svg$/i.test(file) ? `${base}thumb/${h[0]}/${h}/${f}/480px-${f}.png` : `${base}${h[0]}/${h}/${f}`;
+}
+async function realPick(n) {
+  const idx = await realIndex(); if (!idx || !idx.count) return null;
+  const k = n % idx.count, size = idx.size;
+  const rows = await realShard(Math.floor(k / size));
+  const row = rows[k % size]; if (!row) return null;
+  const [q, name, file, h, ind, ctry, cls] = row;
+  return { kind: 'real', n: k, q, name, file, img: realUrl(file, h), page: 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(file), ind, ctry, cls };
+}
+function loadImg(src) {
+  return new Promise((res, rej) => { const im = new Image(); im.crossOrigin = 'anonymous'; im.decoding = 'async'; im.onload = () => res(im); im.onerror = rej; im.src = src; setTimeout(() => rej(new Error('timeout')), 12000); });
+}
+function hex2(n) { return n.toString(16).padStart(2, '0'); }
+function extractPalette(im) {
+  // Count colors on a small canvas, merge near-duplicates, keep the five most used.
+  try {
+    const W = 72, H = Math.max(1, Math.round(72 * im.naturalHeight / Math.max(1, im.naturalWidth)));
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, W, H);
+    const d = x.getImageData(0, 0, W, H).data, m = new Map();
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i + 3] < 160) continue;
+      const key = (d[i] >> 3) << 10 | (d[i + 1] >> 3) << 5 | (d[i + 2] >> 3);
+      const e = m.get(key) || [0, 0, 0, 0]; e[0] += d[i]; e[1] += d[i + 1]; e[2] += d[i + 2]; e[3]++; m.set(key, e);
+    }
+    const cols = [...m.values()].sort((a, b) => b[3] - a[3]).map(e => [e[0] / e[3], e[1] / e[3], e[2] / e[3], e[3]]);
+    const out = [];
+    for (const c1 of cols) {
+      if (out.every(o => Math.hypot(o[0] - c1[0], o[1] - c1[1], o[2] - c1[2]) > 48)) out.push(c1);
+      if (out.length === 5) break;
+    }
+    const list = out.map(o => ('#' + hex2(Math.round(o[0])) + hex2(Math.round(o[1])) + hex2(Math.round(o[2]))).toUpperCase());
+    const fill = ['#101317', '#FFFFFF', '#7A838C', '#C9CED4', '#3A4149'];
+    for (const f of fill) { if (list.length >= 5) break; if (!list.includes(f)) list.push(f); }
+    return list;
+  } catch (e) { return null; }
+}
+function palFromList(list) {
+  const sorted = list.slice().sort((a, b) => lum(a) - lum(b));
+  const d = sorted[0], l = sorted[sorted.length - 1];
+  const rest = list.filter(h => h !== d && h !== l);
+  return { p: rest[0] || list[0], s: rest[1] || list[1], a: rest[2] || list[2], d, l, list };
+}
+
+// ---------- state ----------
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+let locks = store.get('lls.locks', { color: 'any', style: 'any', ind: 'any' });
+let mix = store.get('lls.mix', 50);
+let saved = store.get('lls.saved', []);
+let view = 'logo';
+const hist = []; let pos = -1; let cur = null; let pip = null; let busy = 0;
+
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 1800); }
+async function copy(text, label) {
+  try { await navigator.clipboard.writeText(text); toast('Copied ' + label); }
+  catch (e) { toast('Copy was blocked. Select ' + text + ' by hand.'); }
+}
+const keyOf = e => e.kind === 'real' ? 'r' + e.q : 'm' + e.seed + JSON.stringify(e.locks);
+function paintSwatches(list) {
+  const sw = $('swatches'); sw.innerHTML = '';
+  const roles = ['Color 1', 'Color 2', 'Color 3', 'Color 4', 'Color 5'];
+  list.forEach((hex, i) => {
+    const b = document.createElement('button'); b.className = 'sw'; b.title = hex;
+    b.setAttribute('aria-label', 'Copy ' + roles[i].toLowerCase() + ' ' + hex);
+    b.innerHTML = `<div class="chip" style="background:${hex}"><kbd>${i + 1}</kbd></div><span class="hex">${hex}</span>`;
+    b.onclick = () => copy(hex, hex); sw.appendChild(b);
+  });
+}
+function setTags(rows) { $('tags').innerHTML = rows.filter(r => r[1]).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join(''); }
+function setCap() {
+  const c = $('stagecap');
+  if (view === 'car') c.textContent = 'Generic car side, not an iRacing template';
+  else if (cur && cur.kind === 'real') c.textContent = 'Real brand · reference only, not for use on a livery';
+  else c.textContent = '';
+}
+
+async function showEntry(e) {
+  const my = ++busy;
+  if (e.kind === 'real') return showReal(e, my);
+  const g = generate(e.seed, e.locks);
+  await loadFont(g.font);
+  if (my !== busy) return;
+  cur = { ...g, kind: 'made' };
+  $('stage').classList.remove('real');
+  const host = $('logo'); host.innerHTML = g.svg; fit(host);
+  const car = $('car'); car.innerHTML = carSvg(g); fit(car);
+  $('seed').textContent = 'Made-up · #' + (e.seed >>> 0).toString(36).toUpperCase();
+  $('bizname').textContent = g.n.main + ' ' + g.n.sub;
+  paintSwatches(g.pal.list);
+  setTags([['Layout', LAYOUT_LABEL[g.layout]], ['Type', esc(g.font[0]) + ' (Google Fonts)'], ['Style', STYLE_LABEL[g.style]], ['Business', esc(IND[g.indKey].label) + ', est. ' + g.n.year], ['Icon', g.icon]]);
+  setCap(); markSaved(); renderPip();
+}
+async function showReal(e, my) {
+  let im;
+  try { im = await loadImg(e.img); }
+  catch (err) { if (my === busy) { toast(navigator.onLine ? 'That logo did not load, spinning again' : 'Offline: showing made-up logos'); spin(navigator.onLine ? undefined : 'made'); } return; }
+  if (my !== busy) return;
+  const list = extractPalette(im) || ['#101317', '#FFFFFF', '#7A838C', '#C9CED4', '#3A4149'];
+  const pal = palFromList(list);
+  cur = { ...e, pal };
+  $('stage').classList.add('real');
+  const host = $('logo'); host.innerHTML = '';
+  const card = document.createElement('div'); card.className = 'realcard';
+  im.alt = e.name + ' logo'; card.appendChild(im); host.appendChild(card);
+  $('car').innerHTML = carSvg({ pal, livery: e.q % 4, n: { num: (e.q % 98) + 2 } });
+  $('seed').textContent = 'Real brand · Q' + e.q;
+  $('bizname').textContent = e.name;
+  paintSwatches(pal.list);
+  setTags([['Industry', esc(e.ind || '')], ['Country', esc(e.ctry || '')], ['Listed as', esc(e.cls || '')], ['Source', `<a href="${e.page}" target="_blank" rel="noopener">Wikimedia Commons file</a>`]]);
+  setCap(); markSaved(); renderPip();
+}
+async function spin(force) {
+  let e;
+  const wantReal = force === 'real' || (force !== 'made' && Math.random() * 100 < mix);
+  if (wantReal) {
+    const idx = await realIndex();
+    if (idx && idx.count) {
+      try { e = await realPick(Math.floor(Math.random() * idx.count)); } catch (err) { e = null; }
+    }
+    if (!e && force !== 'made' && mix >= 100) toast(navigator.onLine ? 'Real brands are not available right now' : 'Offline: showing made-up logos');
+  }
+  if (!e) e = { kind: 'made', seed: (Math.random() * 4294967296) >>> 0, locks: { ...locks } };
+  hist.splice(pos + 1); hist.push(e); if (hist.length > 200) hist.shift(); pos = hist.length - 1;
+  showEntry(e);
+}
+function back() { if (pos > 0) { pos--; showEntry(hist[pos]); } else toast('This is the first logo of the session'); }
+function isSaved() { return cur && saved.some(s => keyOf(s) === keyOf(cur)); }
+function markSaved() { const b = $('save'); const y = isSaved(); b.classList.toggle('saved', y); b.innerHTML = y ? '<kbd>F</kbd> Saved' : '<kbd>F</kbd> Save'; }
+function toggleSave() {
+  if (!cur) return;
+  if (isSaved()) { saved = saved.filter(s => keyOf(s) !== keyOf(cur)); toast('Removed from saved'); }
+  else if (cur.kind === 'real') { saved.unshift({ kind: 'real', n: cur.n, q: cur.q, name: cur.name, file: cur.file, img: cur.img, page: cur.page, ind: cur.ind, ctry: cur.ctry, cls: cur.cls, pal: cur.pal.list }); toast('Saved ' + cur.name); }
+  else { saved.unshift({ kind: 'made', seed: cur.seed, locks: cur.locks, name: cur.n.main + ' ' + cur.n.sub, pal: cur.pal.list }); toast('Saved ' + cur.n.main); }
+  store.set('lls.saved', saved); markSaved(); renderSaved();
+}
+async function renderSaved() {
+  const host = $('saved'); host.innerHTML = '';
+  if (!saved.length) { host.innerHTML = '<p class="empty">Press F or Save to keep a logo here. Saved logos stay on this device.</p>'; return; }
+  for (const s of saved) {
+    if (!s.kind) s.kind = 'made';
+    const b = document.createElement('div'); b.className = 'thumb'; b.tabIndex = 0; b.setAttribute('role', 'button'); b.setAttribute('aria-label', 'Open ' + s.name);
+    if (s.kind === 'real') b.innerHTML = `<div class="realthumb"><img src="${s.img}" alt="" loading="lazy"></div>`;
+    else { const g = generate(s.seed, s.locks); await loadFont(g.font); b.innerHTML = g.svg; }
+    b.insertAdjacentHTML('beforeend', `<button class="x" aria-label="Remove ${esc(s.name)}">×</button>`);
+    b.onclick = ev => {
+      if (ev.target.classList.contains('x')) { saved = saved.filter(x => x !== s); store.set('lls.saved', saved); renderSaved(); markSaved(); return; }
+      hist.splice(pos + 1); hist.push(s); pos = hist.length - 1; showEntry(s);
+    };
+    b.onkeydown = ev => { if (ev.key === 'Enter') b.click(); };
+    host.appendChild(b); if (s.kind !== 'real') fit(b);
+  }
+}
+function setView(v) {
+  view = v;
+  $('stage').classList.toggle('sil', v === 'sil'); $('stage').classList.toggle('carview', v === 'car');
+  $('vLogo').setAttribute('aria-pressed', v === 'logo'); $('vSil').setAttribute('aria-pressed', v === 'sil'); $('vCar').setAttribute('aria-pressed', v === 'car');
+  setCap();
+}
+const curName = () => cur ? (cur.kind === 'real' ? cur.name : cur.n.main + ' ' + cur.n.sub) : '';
+
+// ---------- floating palette ----------
+function renderPip() {
+  if (!pip || pip.closed || !cur) return;
+  const d = pip.document;
+  d.body.innerHTML = `<div style="font:600 12px system-ui;margin:0 0 6px;color:#333">${esc(curName())}</div><div style="display:flex;gap:6px">${cur.pal.list.map((h, i) => `<button data-h="${h}" style="flex:1;border:1px solid #ccc;border-radius:6px;padding:0;background:#fff;cursor:pointer;overflow:hidden"><div style="height:44px;background:${h}"></div><div style="font:500 11px ui-monospace,Consolas,monospace;padding:3px">${i + 1} ${h}</div></button>`).join('')}</div>`;
+  d.body.style.cssText = 'margin:0;padding:10px;background:#f4f5f7;font-family:system-ui';
+  d.querySelectorAll('button').forEach(b => b.onclick = async () => { try { await pip.navigator.clipboard.writeText(b.dataset.h); } catch (e) { try { await navigator.clipboard.writeText(b.dataset.h); } catch (e2) {} } });
+}
+async function floatPalette() {
+  if (!('documentPictureInPicture' in window)) { toast('Floating palette needs Chrome or Edge on a PC'); return; }
+  try { pip = await window.documentPictureInPicture.requestWindow({ width: 420, height: 120 }); renderPip(); }
+  catch (e) { toast('The browser blocked the floating window'); }
+}
+
+// ---------- install ----------
+let deferredInstall = null;
+const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; if (!standalone()) $('install').hidden = false; });
+addEventListener('appinstalled', () => { $('install').hidden = true; toast('Installed'); });
+if (!standalone() && /iphone|ipad|ipod/i.test(navigator.userAgent)) $('install').hidden = false;
+$('install').onclick = async () => {
+  if (deferredInstall) { deferredInstall.prompt(); await deferredInstall.userChoice.catch(() => {}); deferredInstall = null; $('install').hidden = true; }
+  else $('iosHelp').hidden = !$('iosHelp').hidden;
+};
+
+// ---------- wire up ----------
+['lockColor', 'lockStyle', 'lockInd'].forEach((id, i) => {
+  const key = ['color', 'style', 'ind'][i]; const el = $(id); el.value = locks[key] || 'any';
+  el.onchange = () => { locks[key] = el.value; store.set('lls.locks', locks); spin('made'); };
+});
+const mixEl = $('mix'); mixEl.value = String(mix);
+mixEl.onchange = () => { mix = +mixEl.value; store.set('lls.mix', mix); spin(); };
+$('spin').onclick = e => { spin(); e.currentTarget.blur(); };
+$('back').onclick = back; $('save').onclick = toggleSave;
+$('vLogo').onclick = () => setView('logo'); $('vSil').onclick = () => setView('sil'); $('vCar').onclick = () => setView('car');
+$('copyAll').onclick = () => cur && copy(cur.pal.list.join(' '), 'all 5 colors');
+$('copySaved').onclick = () => saved.length ? copy(saved.map(s => s.name + ': ' + s.pal.join(' ')).join('\n'), saved.length + ' saved palettes') : toast('Nothing saved yet');
+$('float').onclick = floatPalette;
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const tag = (e.target.tagName || '').toLowerCase();
+  if (tag === 'select' || tag === 'input' || tag === 'textarea') return;
+  if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) spin(); return; }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); back(); return; }
+  const k = e.key.toLowerCase();
+  if (k === 'f') toggleSave();
+  else if (k === 's') setView(view === 'sil' ? 'logo' : 'sil');
+  else if (k === 'c') setView(view === 'car' ? 'logo' : 'car');
+  else if (k === 'r') spin('real');
+  else if (k === 'm') spin('made');
+  else if (/^[1-5]$/.test(k) && cur) { const h = cur.pal.list[+k - 1]; copy(h, h); }
+});
+document.addEventListener('keyup', e => { if (e.code === 'Space') e.preventDefault(); });
+let tx = null;
+$('stage').addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+$('stage').addEventListener('touchend', e => { if (tx === null) return; const dx = e.changedTouches[0].clientX - tx; tx = null; if (dx < -50) spin(); else if (dx > 50) toggleSave(); }, { passive: true });
+
+realIndex().then(idx => { const c = $('realcount'); if (c) c.textContent = idx && idx.count ? idx.count.toLocaleString() + ' real brands' : 'real brands load when online'; });
+spin();
+renderSaved();
+})();
+</script>
+
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script>
+</body>
+</html>
