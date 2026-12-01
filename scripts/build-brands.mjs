@@ -65,9 +65,9 @@ for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1))
 // ---------- Josh's featured list: look each brand up on Wikidata for a Commons logo ----------
 const featured = JSON.parse(fs.readFileSync(new URL('./featured.json', import.meta.url)));
 const labels = [...new Set(featured.flatMap(f => f.labels))];
-const fq = `SELECT ?label ?item ?logo ?links WHERE {
+const fq = `SELECT ?label ?item ?logo ?links ?alt WHERE {
   VALUES ?label { ${labels.map(l => JSON.stringify(l) + '@en').join(' ')} }
-  { ?item rdfs:label ?label } UNION { ?item skos:altLabel ?label }
+  { ?item rdfs:label ?label BIND(0 AS ?alt) } UNION { ?item skos:altLabel ?label BIND(1 AS ?alt) }
   ?item wdt:P154 ?logo ; wikibase:sitelinks ?links .
 }`;
 let hits = [];
@@ -79,7 +79,7 @@ for (let attempt = 1; attempt <= 3 && !hits.length; attempt++) {
   } catch (e) { console.warn(`  featured lookup attempt ${attempt} failed: ${e.message}`); await sleep(5000 * attempt); }
 }
 const featuredOut = featured.map(f => {
-  const cands = hits.filter(h => f.labels.includes(h.label.value)).sort((a, b) => +b.links.value - +a.links.value);
+  const cands = hits.filter(h => f.labels.includes(h.label.value)).sort((a, b) => (+a.alt.value - +b.alt.value) || (+b.links.value - +a.links.value));
   const out = { cat: f.cat, name: f.name, style: f.style, colors: f.colors, textures: f.textures, spec: f.spec, tagline: f.tagline };
   if (cands.length) {
     const b = cands[0];
@@ -87,7 +87,7 @@ const featuredOut = featured.map(f => {
     const file = decodeURIComponent(b.logo.value.split('/Special:FilePath/').pop()).replace(/ /g, '_');
     Object.assign(out, { q: qid, file, h: createHash('md5').update(file).digest('hex').slice(0, 2), wasInList: seen.has(qid) });
   }
-  console.log(`FEATURED ${f.name}: ${out.q ? 'Q' + out.q + (out.wasInList ? ' already in list' : ' added') : 'no open logo file, notes only'}`);
+  console.log(`FEATURED ${f.name}: ${out.q ? 'Q' + out.q + (out.wasInList ? ' already in list' : ' added') + ' file=' + out.file : 'no open logo file, notes only'}`);
   return out;
 });
 
