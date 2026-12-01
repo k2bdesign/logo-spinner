@@ -1,0 +1,601 @@
+[
+ {
+  "cat": "street",
+  "name": "Vans",
+  "labels": [
+   "Vans"
+  ],
+  "style": "Skateboard deck badge, bold block wordmark, checkerboard patterns",
+  "colors": [
+   {
+    "name": "Red",
+    "hex": "#D0202E"
+   },
+   {
+    "name": "White",
+    "hex": "#FFFFFF"
+   },
+   {
+    "name": "Solid White",
+    "hex": "#FFFFFF"
+   },
+   {
+    "name": "Solid Black",
+    "hex": "#0B0B0B"
+   }
+  ],
+  "textures": "Spray-paint fades, brick wall, wildstyle lettering, neon splatters",
+  "spec": "Matte base body + Gloss decal finish",
+  "tagline": "\"Off The Wall\""
+ },
+ {
+  "cat": "street",
+  "name": "Hoonigan",
+  "labels": [
+   "Hoonigan",
+   "Hoonigan Industries",
+   "Hoonigan Racing Division"
+  ],
+  "style": "Stencil typography, skull-and-pistons crest, tire-scuff graphics",
+  "colors": [
+   {
+    "name": "White",
+    "hex": "#FFFFFF"
+   },
+   {
+    "name": "Matte Black",
+    "hex": "#1A1A1A"
+   },
+   {
+    "name": "Hazard Yellow",
+    "hex": "#FFC400"
+   }
+  ],
+  "textures": "Raw sheet metal, concrete, asphalt tire marks, spray-paint drips",
+  "spec": "Satin/Matte base + Semi-gloss logo",
+  "tagline": ""
+ },
+ {
+  "cat": "street",
+  "name": "DC Shoes",
+  "labels": [
+   "DC Shoes"
+  ],
+  "style": "Bold block monogram (\"DC\") with star emblem",
+  "colors": [
+   {
+    "name": "White",
+    "hex": "#FFFFFF"
+   },
+   {
+    "name": "Neon Green",
+    "hex": "#39FF14"
+   },
+   {
+    "name": "Electric Blue",
+    "hex": "#0077FF"
+   },
+   {
+    "name": "Red",
+    "hex": "#D0202E"
+   }
+  ],
+  "textures": "Dark concrete, distressed brick, multi-color street art mural",
+  "spec": "Flat matte base + Gloss vinyl decal look",
+  "tagline": ""
+ },
+ {
+  "cat": "street",
+  "name": "Thrasher Magazine",
+  "labels": [
+   "Thrasher",
+   "Thrasher Magazine",
+   "Thrasher (magazine)"
+  ],
+  "style": "Iconic flame-lettered wordmark",
+  "colors": [
+   {
+    "name": "White",
+    "hex": "#FFFFFF"
+   },
+   {
+    "name": "Black",
+    "hex": "#0B0B0B"
+   },
+   {
+    "name": "Flame Orange",
+    "hex": "#FF6A00"
+   },
+   {
+    "name": "Flame Yellow",
+    "hex": "#FFC21A"
+   }
+  ],
+  "textures": "Gritty skatepark concrete, black spray paint, sticker-bomb panels",
+  "spec": "Matte base + High-gloss logo",
+  "tagline": ""
+ },
+ {
+  "cat": "street",
+  "name": "Mountain Dew",
+  "labels": [
+   "Mountain Dew",
+   "Mtn Dew"
+  ],
+  "style": "Jagged, sharp-angled wordmark (\"MTN DEW\")",
+  "colors": [
+   {
+    "name": "Electric Lime Green",
+    "hex": "#A4D233"
+   },
+   {
+    "name": "White",
+    "hex": "#FFFFFF"
+   },
+   {
+    "name": "Black",
+    "hex": "#0B0B0B"
+   }
+  ],
+  "textures": "Dark urban graffiti, black splatter, neon street art",
+  "spec": "Matte black base + Metallic/Gloss lime accents",
+  "tagline": ""
+ },
+ {
+  "cat": "street",
+  "name": "Doritos",
+  "labels": [
+   "Doritos"
+  ],
+  "style": "Sharp triangular badge and bold angled wordmark",
+  "colors": [
+   {
+    "name": "Nacho Red",
+    "hex": "#E4002B"
+   },
+   {
+    "name": "Cool Ranch Blue",
+    "hex": "#0072CE"
+   },
+   {
+    "name": "White",
+    "hex": "#FFFFFF"
+   },
+   {
+    "name": "Black",
+    "hex": "#0B0B0B"
+   }
+  ],
+  "textures": "High-energy geometric street art, paint splatters, layered stencils",
+  "spec": "Satin base + Gloss logo",
+  "tagline": ""
+ },
+ {
+  "cat": "grunge",
+  "name": "Monster Energy",
+  "labels": [
+   "Monster Energy"
+  ],
+  "style": "Jagged claw-mark \"M\" and sharp gothic-style wordmark",
+  "colors": [
+   {
+    "name": "Acid Green",
+    "hex": "#95D600"
+   },
+   {
+    "name": "White",
+    "hex": "#FFFFFF"
+   },
+   {
+    "name": "Silver",
+    "hex": "#C0C4C8"
+   }
+  ],
+  "textures": "Scratched matte black, torn metal, dark carbon, acid-wash grime",
+  "spec": "Dead-matte base + Gloss claw logo",
+  "tagline": ""
+ },
+ {
+  "cat": "grunge",
+  "name": "No Fear",
+  "labels": [
+   "No Fear"
+  ],
+  "style": "Sharp, aggressive 90s/2000s edgy wordmark and eye icon",
+  "colors": [
+   {
+    "name": "White",
+    "hex": "#FFFFFF"
+   },
+   {
+    "name": "Crimson Red",
+    "hex": "#B0102A"
+   },
+   {
+    "name": "Chrome",
+    "hex": "#D9DDE1"
+   }
+  ],
+  "textures": "Dark gritty asphalt, scratched steel, distressed charcoal",
+  "spec": "Matte base + Metallic or Gloss logo",
+  "tagline": ""
+ },
+ {
+  "cat": "grunge",
+  "name": "Tapout",
+  "labels": [
+   "Tapout",
+   "TapouT"
+  ],
+  "style": "Heavy distressed stencil and sharp gothic typography",
+  "colors": [
+   {
+    "name": "White",
+    "hex": "#FFFFFF"
+   },
+   {
+    "name": "Blood Red",
+    "hex": "#8A0303"
+   },
+   {
+    "name": "Silver",
+    "hex": "#C0C4C8"
+   }
+  ],
+  "textures": "Weathered black, dark metal mesh, heavy grunge scratches",
+  "spec": "Matte base + Semi-gloss logo",
+  "tagline": ""
+ },
+ {
+  "cat": "grunge",
+  "name": "Liquid Death",
+  "labels": [
+   "Liquid Death",
+   "Liquid Death Mountain Water"
+  ],
+  "style": "Heavy-metal melting skull emblem and gothic lettering",
+  "colors": [
+   {
+    "name": "Bone White",
+    "hex": "#EFE8D8"
+   },
+   {
+    "name": "Black",
+    "hex": "#0B0B0B"
+   },
+   {
+    "name": "Gold",
+    "hex": "#C9A227"
+   }
+  ],
+  "textures": "Rusted steel, distressed bone-white paint, dark grime",
+  "spec": "Matte patina base + Metallic gold or gloss white logo",
+  "tagline": ""
+ },
+ {
+  "cat": "grunge",
+  "name": "NOS Energy",
+  "labels": [
+   "NOS Energy Drink",
+   "NOS (drink)",
+   "NOS Energy"
+  ],
+  "style": "Nitrous bottle silhouette and sharp angled wordmark",
+  "colors": [
+   {
+    "name": "Electric Blue",
+    "hex": "#0077FF"
+   },
+   {
+    "name": "Orange",
+    "hex": "#FF7A00"
+   },
+   {
+    "name": "White",
+    "hex": "#FFFFFF"
+   }
+  ],
+  "textures": "Dark metallic flake, oil-stained steel, scratched black",
+  "spec": "Satin metallic base + Gloss blue/orange decals",
+  "tagline": ""
+ },
+ {
+  "cat": "grunge",
+  "name": "Rockstar Energy",
+  "labels": [
+   "Rockstar Energy Drink",
+   "Rockstar Energy",
+   "Rockstar (drink)"
+  ],
+  "style": "Bold five-point star emblem and heavy block lettering",
+  "colors": [
+   {
+    "name": "Gold",
+    "hex": "#C9A227"
+   },
+   {
+    "name": "White",
+    "hex": "#FFFFFF"
+   },
+   {
+    "name": "Red",
+    "hex": "#D0202E"
+   },
+   {
+    "name": "Black",
+    "hex": "#0B0B0B"
+   }
+  ],
+  "textures": "Scratched black, dark brushed metal, gritty smoke/ash",
+  "spec": "Matte base + Metallic gold or gloss star",
+  "tagline": ""
+ },
+ {
+  "cat": "americana",
+  "name": "Carhartt",
+  "labels": [
+   "Carhartt"
+  ],
+  "style": "Bold amber/gold \"C\" wave icon and heavy lowercase wordmark",
+  "colors": [
+   {
+    "name": "Carhartt Gold",
+    "hex": "#E2A33A"
+   },
+   {
+    "name": "White",
+    "hex": "#FFFFFF"
+   },
+   {
+    "name": "Black",
+    "hex": "#0B0B0B"
+   }
+  ],
+  "textures": "Duck brown, rusted iron patina, weathered barn wood, charcoal",
+  "spec": "Flat matte rust/wood base + Semi-gloss vinyl decal",
+  "tagline": ""
+ },
+ {
+  "cat": "americana",
+  "name": "Harley-Davidson",
+  "labels": [
+   "Harley-Davidson"
+  ],
+  "style": "Classic Bar & Shield emblem, vintage eagle crest",
+  "colors": [
+   {
+    "name": "Safety Orange",
+    "hex": "#FF6600"
+   },
+   {
+    "name": "Black",
+    "hex": "#0B0B0B"
+   },
+   {
+    "name": "White",
+    "hex": "#FFFFFF"
+   },
+   {
+    "name": "Distressed Chrome",
+    "hex": "#A8ADB2"
+   }
+  ],
+  "textures": "Weathered black, patina teal, brushed steel, rusted tin",
+  "spec": "Matte patina base + Metallic chrome/gloss orange badge",
+  "tagline": ""
+ },
+ {
+  "cat": "americana",
+  "name": "Jack Daniel's",
+  "labels": [
+   "Jack Daniel's"
+  ],
+  "style": "Ornate vintage label typography and filigree border frame",
+  "colors": [
+   {
+    "name": "Crisp White",
+    "hex": "#FFFFFF"
+   },
+   {
+    "name": "Aged Cream",
+    "hex": "#EADFC4"
+   },
+   {
+    "name": "Gold",
+    "hex": "#C9A227"
+   }
+  ],
+  "textures": "Charred oak barrel wood, matte black, aged parchment/steel",
+  "spec": "Matte wood/black base + Gloss white filigree",
+  "tagline": ""
+ },
+ {
+  "cat": "americana",
+  "name": "Jim Beam",
+  "labels": [
+   "Jim Beam"
+  ],
+  "style": "Classic rosette seal and traditional serif wordmark",
+  "colors": [
+   {
+    "name": "White",
+    "hex": "#FFFFFF"
+   },
+   {
+    "name": "Gold",
+    "hex": "#C9A227"
+   },
+   {
+    "name": "Deep Red",
+    "hex": "#8E1B1B"
+   },
+   {
+    "name": "Black",
+    "hex": "#0B0B0B"
+   }
+  ],
+  "textures": "Weathered woodgrain, distressed cream, dark iron",
+  "spec": "Matte base + Semi-gloss seal",
+  "tagline": ""
+ },
+ {
+  "cat": "americana",
+  "name": "DeWalt",
+  "labels": [
+   "DeWalt",
+   "DEWALT",
+   "Dewalt"
+  ],
+  "style": "Heavy industrial block wordmark",
+  "colors": [
+   {
+    "name": "Industrial Yellow",
+    "hex": "#FEBD17"
+   },
+   {
+    "name": "Jet Black",
+    "hex": "#0A0A0A"
+   }
+  ],
+  "textures": "Diamond plate, oil-stained aluminum, scratched steel, dark grime",
+  "spec": "Brushed metal spec map + Gloss yellow/black decal",
+  "tagline": ""
+ },
+ {
+  "cat": "americana",
+  "name": "Craftsman",
+  "labels": [
+   "Craftsman",
+   "Craftsman (tools)"
+  ],
+  "style": "Classic heritage industrial block lettering",
+  "colors": [
+   {
+    "name": "Craftsman Red",
+    "hex": "#C8102E"
+   },
+   {
+    "name": "White",
+    "hex": "#FFFFFF"
+   },
+   {
+    "name": "Black",
+    "hex": "#0B0B0B"
+   }
+  ],
+  "textures": "Aged garage metal, weathered red/white patina, brushed steel",
+  "spec": "Matte/satin patina base + Gloss logo",
+  "tagline": ""
+ },
+ {
+  "cat": "americana",
+  "name": "Snap-on",
+  "labels": [
+   "Snap-on",
+   "Snap-on Incorporated"
+  ],
+  "style": "Iconic wrench-integrated \"S\" wordmark",
+  "colors": [
+   {
+    "name": "Tool-Box Red",
+    "hex": "#CC0000"
+   },
+   {
+    "name": "White",
+    "hex": "#FFFFFF"
+   },
+   {
+    "name": "Chrome",
+    "hex": "#D9DDE1"
+   }
+  ],
+  "textures": "Brushed aluminum, diamond plate, greasy shop metal",
+  "spec": "Metallic/brushed base + Gloss red/white logo",
+  "tagline": ""
+ },
+ {
+  "cat": "americana",
+  "name": "Bass Pro Shops",
+  "labels": [
+   "Bass Pro Shops"
+  ],
+  "style": "Classic leaping bass oval badge",
+  "colors": [
+   {
+    "name": "Sunset Yellow",
+    "hex": "#F7B500"
+   },
+   {
+    "name": "Sunset Orange",
+    "hex": "#F28C28"
+   },
+   {
+    "name": "Forest Green",
+    "hex": "#2E5A35"
+   },
+   {
+    "name": "White",
+    "hex": "#FFFFFF"
+   }
+  ],
+  "textures": "Weathered cedar wood, mossy patina, earthy tan/olive metal",
+  "spec": "Matte base + Gloss oval badge",
+  "tagline": ""
+ },
+ {
+  "cat": "americana",
+  "name": "YETI",
+  "labels": [
+   "Yeti",
+   "YETI",
+   "Yeti Holdings"
+  ],
+  "style": "Bold, rugged geometric block wordmark",
+  "colors": [
+   {
+    "name": "White",
+    "hex": "#FFFFFF"
+   },
+   {
+    "name": "Charcoal",
+    "hex": "#36393D"
+   },
+   {
+    "name": "Desert Tan",
+    "hex": "#C8B08A"
+   },
+   {
+    "name": "Navy",
+    "hex": "#1B2A4A"
+   }
+  ],
+  "textures": "Powder-coated metal, weathered steel, earthy outdoor tones",
+  "spec": "Textured matte/powder-coat spec map + Gloss logo",
+  "tagline": ""
+ },
+ {
+  "cat": "americana",
+  "name": "Realtree",
+  "labels": [
+   "Realtree"
+  ],
+  "style": "Antler icon and rugged outdoor wordmark",
+  "colors": [
+   {
+    "name": "Blaze Orange",
+    "hex": "#FF5F15"
+   },
+   {
+    "name": "White",
+    "hex": "#FFFFFF"
+   },
+   {
+    "name": "Black",
+    "hex": "#0B0B0B"
+   }
+  ],
+  "textures": "Camo patterns, weathered bark/wood, matte olive/brown metal",
+  "spec": "Flat matte camo base + Gloss blaze orange logo",
+  "tagline": ""
+ }
+]

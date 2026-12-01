@@ -1,7 +1,7 @@
 // Offline support. App files: cached, refreshed in the background. Brand lists and logo images: cached as they are used.
 const VERSION = '__BUILD__';
 const SHELL = 'shell-' + VERSION, DATA = 'data-v1', IMGS = 'imgs-v1';
-const SHELL_FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './data/index.json'];
+const SHELL_FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './data/index.json', './data/featured.json'];
 const MAX_IMGS = 400;
 
 self.addEventListener('install', e => { e.waitUntil(caches.open(SHELL).then(c => c.addAll(SHELL_FILES)).then(() => self.skipWaiting())); });

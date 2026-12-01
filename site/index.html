@@ -64,7 +64,7 @@ main { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); g
 .stage svg { width: 100%; height: 100%; display: block; }
 .stage.sil #logo svg { filter: brightness(0); }
 .stage .car { display: none; }
-.stage.carview #logo { display: none; }
+.stage.carview #logo { display: none !important; }
 .stage.carview .car { display: block; width: 100%; }
 #logo { width: 100%; height: 100%; }
 .stage.real #logo { display: grid; place-items: center; }
@@ -74,6 +74,12 @@ main { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); g
 .stage.sil .realcard img { filter: brightness(0); }
 .realthumb { width: 100%; height: 100%; background: #fff; padding: 10%; }
 .realthumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.sw .cname { display: block; font-size: 11px; color: var(--muted); padding: 0 6px 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.namecard { width: 78%; height: 78%; border-radius: 10px; display: grid; place-content: center; text-align: center; gap: 8px; padding: 6%; }
+.namecard span { font-family: var(--font-display); font-weight: 700; font-size: clamp(28px, 6vw, 64px); text-transform: uppercase; line-height: 1; }
+.namecard small { font-size: 12px; opacity: .75; }
+.thumb .namecard { width: 100%; height: 100%; border-radius: 0; }
+.thumb .namecard span { font-size: 16px; } .thumb .namecard small { display: none; }
 .touchhint { display: none; color: var(--muted); font-size: 12.5px; text-align: center; }
 @media (pointer: coarse) { .keys, .btn kbd, .sw kbd { display: none; } .touchhint { display: block; } }
 .tags dd a { color: var(--focus); }
@@ -170,6 +176,9 @@ main { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); g
         <h2>Mix and locks</h2>
         <label class="mixrow" for="mix"><span>Real brands vs made-up (<span id="realcount">checking real brands…</span>)</span>
           <select id="mix"><option value="0">Made-up only</option><option value="25">Mostly made-up</option><option value="50">Half and half</option><option value="75">Mostly real</option><option value="100">Real brands only</option></select>
+        </label>
+        <label class="mixrow" for="pool"><span>Real brands from</span>
+          <select id="pool"><option value="all">All brands (my list shows up now and then)</option><option value="featured">My list only (22 brands)</option><option value="street">My list: graffiti &amp; street art</option><option value="grunge">My list: grunge &amp; distressed</option><option value="americana">My list: rustic, Americana &amp; workwear</option></select>
         </label>
         <div class="locks">
           <label for="lockColor">Made-up colors
@@ -521,6 +530,21 @@ async function realShard(i) {
   const r = await fetch(`data/brands-${String(i).padStart(3, '0')}.json`); if (!r.ok) throw new Error('shard');
   const rows = await r.json(); REAL.shards.set(i, rows); return rows;
 }
+const FEAT = { list: null };
+async function featList() {
+  if (FEAT.list) return FEAT.list;
+  try { const r = await fetch('data/featured.json'); if (r.ok) FEAT.list = await r.json(); } catch (e) {}
+  return FEAT.list || [];
+}
+const CAT_LABEL = { street: 'Graffiti & street art', grunge: 'Grunge & distressed', americana: 'Rustic, Americana & workwear' };
+function featEntry(f) {
+  return { kind: 'real', feat: true, q: f.q || 0, name: f.name, file: f.file || '', img: f.file ? realUrl(f.file, f.h) : '', page: f.file ? 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(f.file) : '',
+    cat: f.cat, style: f.style, colors: f.colors, textures: f.textures, spec: f.spec, tagline: f.tagline };
+}
+async function featPick(pool) {
+  const list = (await featList()).filter(f => pool === 'all' || pool === 'featured' || f.cat === pool);
+  return list.length ? featEntry(list[Math.floor(Math.random() * list.length)]) : null;
+}
 function realUrl(file, h) {
   const f = encodeURIComponent(file), base = `https://upload.wikimedia.org/wikipedia/commons/`;
   return /\.svg$/i.test(file) ? `${base}thumb/${h[0]}/${h}/${f}/480px-${f}.png` : `${base}${h[0]}/${h}/${f}`;
@@ -579,6 +603,7 @@ const store = {
 };
 let locks = store.get('lls.locks', { color: 'any', style: 'any', ind: 'any' });
 let mix = store.get('lls.mix', 50);
+let pool = store.get('lls.pool', 'all');
 let saved = store.get('lls.saved', []);
 let view = 'logo';
 const hist = []; let pos = -1; let cur = null; let pip = null; let busy = 0;
@@ -588,14 +613,14 @@ async function copy(text, label) {
   try { await navigator.clipboard.writeText(text); toast('Copied ' + label); }
   catch (e) { toast('Copy was blocked. Select ' + text + ' by hand.'); }
 }
-const keyOf = e => e.kind === 'real' ? 'r' + e.q : 'm' + e.seed + JSON.stringify(e.locks);
-function paintSwatches(list) {
+const keyOf = e => e.feat ? 'f' + e.name : e.kind === 'real' ? 'r' + e.q : 'm' + e.seed + JSON.stringify(e.locks);
+function paintSwatches(list, names) {
   const sw = $('swatches'); sw.innerHTML = '';
   const roles = ['Color 1', 'Color 2', 'Color 3', 'Color 4', 'Color 5'];
   list.forEach((hex, i) => {
     const b = document.createElement('button'); b.className = 'sw'; b.title = hex;
     b.setAttribute('aria-label', 'Copy ' + roles[i].toLowerCase() + ' ' + hex);
-    b.innerHTML = `<div class="chip" style="background:${hex}"><kbd>${i + 1}</kbd></div><span class="hex">${hex}</span>`;
+    b.innerHTML = `<div class="chip" style="background:${hex}"><kbd>${i + 1}</kbd></div><span class="hex">${hex}</span>${names && names[i] ? `<span class="cname">${esc(names[i])}</span>` : ''}`;
     b.onclick = () => copy(hex, hex); sw.appendChild(b);
   });
 }
@@ -623,30 +648,45 @@ async function showEntry(e) {
   setTags([['Layout', LAYOUT_LABEL[g.layout]], ['Type', esc(g.font[0]) + ' (Google Fonts)'], ['Style', STYLE_LABEL[g.style]], ['Business', esc(IND[g.indKey].label) + ', est. ' + g.n.year], ['Icon', g.icon]]);
   setCap(); markSaved(); renderPip();
 }
+function textCard(e) {
+  const c = e.colors || [];
+  const bg = c.find(x => lum(x.hex) < 0.2) || { hex: '#101317' }, fg = c.find(x => x.hex !== bg.hex && lum(x.hex) > 0.25) || { hex: '#FFFFFF' };
+  return `<div class="namecard" style="background:${bg.hex};color:${fg.hex}"><span>${esc(e.name)}</span><small>No open logo file found · notes only</small></div>`;
+}
 async function showReal(e, my) {
-  let im;
+  let im = null;
+  if (e.feat && !e.img) { if (my !== busy) return; return paintReal(e, null, my); }
   try { im = await loadImg(e.img); }
-  catch (err) { if (my === busy) { realFails++; const giveUp = !navigator.onLine || realFails >= 3; toast(giveUp ? 'Real logos are not loading, showing a made-up one' : 'That logo did not load, spinning again'); spin(giveUp ? 'made' : undefined); } return; }
+  catch (err) { if (e.feat) { if (my === busy) paintReal(e, null, my); return; } else im = null; }
+  if (!im) { if (my === busy) { realFails++; const giveUp = !navigator.onLine || realFails >= 3; toast(giveUp ? 'Real logos are not loading, showing a made-up one' : 'That logo did not load, spinning again'); spin(giveUp ? 'made' : undefined); } return; }
   realFails = 0;
+  paintReal(e, im, my);
+}
+function paintReal(e, im, my) {
   if (my !== busy) return;
-  const list = extractPalette(im) || ['#101317', '#FFFFFF', '#7A838C', '#C9CED4', '#3A4149'];
-  const pal = palFromList(list);
+  const named = e.feat && e.colors && e.colors.length;
+  const list = named ? e.colors.map(c => c.hex).slice(0, 5) : ((im && extractPalette(im)) || ['#101317', '#FFFFFF', '#7A838C', '#C9CED4', '#3A4149']);
+  const padded = list.concat(['#101317', '#FFFFFF', '#7A838C'].filter(x => !list.includes(x))).slice(0, Math.max(3, list.length));
+  const pal = palFromList(padded); pal.list = list;
   cur = { ...e, pal };
   $('stage').classList.add('real');
   const host = $('logo'); host.innerHTML = '';
   const card = document.createElement('div'); card.className = 'realcard';
-  im.alt = e.name + ' logo'; card.appendChild(im); host.appendChild(card);
+  if (im) { im.alt = e.name + ' logo'; card.appendChild(im); host.appendChild(card); } else host.innerHTML = textCard(e);
   $('car').innerHTML = carSvg({ pal, livery: e.q % 4, n: { num: (e.q % 98) + 2 } });
-  $('seed').textContent = 'Real brand · Q' + e.q;
-  $('bizname').textContent = e.name;
-  paintSwatches(pal.list);
-  setTags([['Industry', esc(e.ind || '')], ['Country', esc(e.ctry || '')], ['Listed as', esc(e.cls || '')], ['Source', `<a href="${e.page}" target="_blank" rel="noopener">Wikimedia Commons file</a>`]]);
+  $('seed').textContent = e.feat ? 'My list · ' + (CAT_LABEL[e.cat] || '') : 'Real brand · Q' + e.q;
+  $('bizname').textContent = e.name + (e.tagline ? ' ' + e.tagline : '');
+  paintSwatches(pal.list, named ? e.colors.map(c => c.name) : null);
+  const src = e.page ? `<a href="${e.page}" target="_blank" rel="noopener">Wikimedia Commons file</a>` : '';
+  if (e.feat) setTags([['Logo style', esc(e.style)], ['Logo colors', esc(e.colors.map(c => c.name).join(', '))], ['Base textures', esc(e.textures)], ['Spec map', esc(e.spec)], ['Source', src]]);
+  else setTags([['Industry', esc(e.ind || '')], ['Country', esc(e.ctry || '')], ['Listed as', esc(e.cls || '')], ['Source', src]]);
   setCap(); markSaved(); renderPip();
 }
 async function spin(force) {
   let e;
   const wantReal = force === 'real' || (force !== 'made' && Math.random() * 100 < mix);
-  if (wantReal) {
+  if (wantReal && (pool !== 'all' || Math.random() < 0.08)) { e = await featPick(pool); }
+  if (wantReal && !e && pool === 'all') {
     const idx = await realIndex();
     if (idx && idx.count) {
       try { e = await realPick(Math.floor(Math.random() * idx.count)); } catch (err) { e = null; }
@@ -663,6 +703,7 @@ function markSaved() { const b = $('save'); const y = isSaved(); b.classList.tog
 function toggleSave() {
   if (!cur) return;
   if (isSaved()) { saved = saved.filter(s => keyOf(s) !== keyOf(cur)); toast('Removed from saved'); }
+  else if (cur.feat) { const { pal, ...rest } = cur; saved.unshift({ ...rest, pal: cur.pal.list }); toast('Saved ' + cur.name); }
   else if (cur.kind === 'real') { saved.unshift({ kind: 'real', n: cur.n, q: cur.q, name: cur.name, file: cur.file, img: cur.img, page: cur.page, ind: cur.ind, ctry: cur.ctry, cls: cur.cls, pal: cur.pal.list }); toast('Saved ' + cur.name); }
   else { saved.unshift({ kind: 'made', seed: cur.seed, locks: cur.locks, name: cur.n.main + ' ' + cur.n.sub, pal: cur.pal.list }); toast('Saved ' + cur.n.main); }
   store.set('lls.saved', saved); markSaved(); renderSaved();
@@ -673,7 +714,8 @@ async function renderSaved() {
   for (const s of saved) {
     if (!s.kind) s.kind = 'made';
     const b = document.createElement('div'); b.className = 'thumb'; b.tabIndex = 0; b.setAttribute('role', 'button'); b.setAttribute('aria-label', 'Open ' + s.name);
-    if (s.kind === 'real') b.innerHTML = `<div class="realthumb"><img src="${s.img}" alt="" loading="lazy"></div>`;
+    if (s.kind === 'real' && s.img) b.innerHTML = `<div class="realthumb"><img src="${s.img}" alt="" loading="lazy"></div>`;
+    else if (s.kind === 'real') b.innerHTML = textCard(s);
     else { const g = generate(s.seed, s.locks); await loadFont(g.font); b.innerHTML = g.svg; }
     b.insertAdjacentHTML('beforeend', `<button class="x" aria-label="Remove ${esc(s.name)}">×</button>`);
     b.onclick = ev => {
@@ -723,6 +765,8 @@ $('install').onclick = async () => {
   el.onchange = () => { locks[key] = el.value; store.set('lls.locks', locks); spin('made'); };
 });
 const mixEl = $('mix'); mixEl.value = String(mix);
+const poolEl = $('pool'); poolEl.value = pool;
+poolEl.onchange = () => { pool = poolEl.value; store.set('lls.pool', pool); if (pool !== 'all') { mix = 100; mixEl.value = '100'; store.set('lls.mix', mix); toast('Showing only your list. Change the mix to bring made-up logos back.'); } spin('real'); };
 mixEl.onchange = () => { mix = +mixEl.value; store.set('lls.mix', mix); spin(); };
 $('spin').onclick = e => { spin(); e.currentTarget.blur(); };
 $('back').onclick = back; $('save').onclick = toggleSave;
